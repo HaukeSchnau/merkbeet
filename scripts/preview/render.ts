@@ -4,17 +4,18 @@
  *
  *   bun run preview
  */
-import { GARDEN_PLAN } from "../../src/garden/plan";
-import { SPECIES_IDS, speciesOf } from "../../src/garden/species";
+import { GARDEN_PLAN } from "#/garden/plan.ts";
+import { SPECIES_IDS, speciesOf } from "#/garden/species.ts";
 import {
   createGroundAnnotationsPicture,
   createGroundFlatPicture,
   createGroundTexturePicture,
-} from "../../src/view/ground";
-import { createPlantPicture } from "../../src/view/plantArt";
+} from "#/view/ground.ts";
+import { createPlantPicture } from "#/view/plant-art.ts";
 import type { SkCanvas } from "@shopify/react-native-skia";
 
-import { Skia } from "./skia-node";
+import { fail } from "./fail.ts";
+import { Skia } from "./skia-node.ts";
 
 const OUT_DIR = new URL("../../docs/preview/", import.meta.url);
 
@@ -27,7 +28,7 @@ const loadFont = async (sizeInUnits: number) => {
 
   const typeface = Skia.Typeface.MakeFreeTypeFaceFromData(Skia.Data.fromBytes(bytes));
 
-  if (!typeface) throw new Error("Schrift konnte nicht geladen werden");
+  if (!typeface) fail("Schrift konnte nicht geladen werden");
 
   return Skia.Font(typeface, sizeInUnits);
 };
@@ -40,7 +41,7 @@ const writePng = async (
 ) => {
   const surface = Skia.Surface.Make(width, height);
 
-  if (!surface) throw new Error("Surface konnte nicht erzeugt werden");
+  if (!surface) fail("Surface konnte nicht erzeugt werden");
   const canvas = surface.getCanvas();
   canvas.clear(Skia.Color("#ffffff"));
   draw(canvas);
@@ -48,7 +49,7 @@ const writePng = async (
   const image = surface.makeImageSnapshot();
   const bytes = image.encodeToBytes();
 
-  if (!bytes) throw new Error("PNG konnte nicht kodiert werden");
+  if (!bytes) fail("PNG konnte nicht kodiert werden");
   await Bun.write(new URL(name, OUT_DIR), bytes);
   console.log(`${name}  ${width}x${height}`);
 };
@@ -71,7 +72,7 @@ const renderPlan = async (pixelsPerMeter: number, withTexture = true) => {
     canvas.drawPicture(withTexture ? groundTexture : groundFlat);
     canvas.drawPicture(groundAnnotations);
 
-    for (const plant of [...plants].sort((a, b) => a.position.y - b.position.y)) {
+    for (const plant of plants.toSorted((a, b) => a.position.y - b.position.y)) {
       const species = speciesOf(plant.speciesId);
 
       const picture = createPlantPicture(

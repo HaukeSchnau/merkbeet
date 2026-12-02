@@ -4,37 +4,28 @@ import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-import type { SpeciesId } from "./src/garden/species";
-import type { Point } from "./src/garden/types";
-import { useGarden } from "./src/state/useGarden";
-import { DiagnosticsScreen } from "./src/ui/DiagnosticsScreen";
-import { EditBar } from "./src/ui/EditBar";
-import { PasscodeScreen } from "./src/ui/PasscodeScreen";
-import { SyncNotice } from "./src/ui/SyncNotice";
-import { PlantSheet } from "./src/ui/PlantSheet";
-import { SpeciesPicker } from "./src/ui/SpeciesPicker";
-import { colors } from "./src/ui/theme";
-import { TopBar } from "./src/ui/TopBar";
-import { GardenCanvas } from "./src/view/GardenCanvas";
+import type { SpeciesId } from "#/garden/species.ts";
+import type { Point } from "#/garden/types.ts";
+import { useGarden } from "#/state/useGarden.ts";
+import { DiagnosticsScreen } from "#/ui/DiagnosticsScreen.tsx";
+import { EditBar } from "#/ui/EditBar.tsx";
+import { PasscodeScreen } from "#/ui/PasscodeScreen.tsx";
+import { SyncNotice } from "#/ui/SyncNotice.tsx";
+import { PlantSheet } from "#/ui/PlantSheet.tsx";
+import { SpeciesPicker } from "#/ui/SpeciesPicker.tsx";
+import { colors } from "#/ui/theme.ts";
+import { TopBar } from "#/ui/TopBar.tsx";
+import { GardenCanvas } from "#/view/GardenCanvas.tsx";
 
 /**
- * `?diag=1` zeigt statt des Gartens einen Diagnosebildschirm. Für Geräte, an die
- * ich nicht herankomme -- er läuft ohne Skia und ohne native Bedienelemente und
- * grenzt damit ein, welche Schicht klemmt. Auf dem Gerät führt langes Drücken
- * auf den Titel dorthin.
- *
- * Die Plattform wird über `Platform.OS` geprüft, nicht über `typeof window`:
- * React Native definiert `window` durchaus, aber `window.location` nicht --
- * dieser Zugriff hat die App beim Start abgeschossen.
+ * `?diag=1` zeigt statt des Gartens den Diagnosebildschirm, auf dem Gerät langes Drücken auf den
+ * Titel. Die Plattform kommt aus `Platform.OS`, nicht aus `typeof window`: React Native definiert
+ * `window`, aber nicht `window.location`, und dieser Zugriff hat die App beim Start abgeschossen.
  */
-const diagnoseGewuenscht = (): boolean => {
-  if (Platform.OS !== "web") return false;
-  const suche = globalThis.location?.search;
+const diagnoseGewuenscht = (): boolean =>
+  Platform.OS === "web" && new URLSearchParams(globalThis.location?.search).has("diag");
 
-  return typeof suche === "string" && new URLSearchParams(suche).has("diag");
-};
-
-export default function App() {
+export function App() {
   const garden = useGarden();
   const [editMode, setEditMode] = useState(false);
   const [showLabels, setShowLabels] = useState(true);

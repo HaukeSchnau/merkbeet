@@ -2,21 +2,17 @@ import { Button, Column, Host, Text, TextInput, useNativeState } from "@expo/ui"
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import { checkPasscode } from "../sync/client";
-import { colors, spacing } from "./theme";
+import { checkPasscode } from "#/sync/client.ts";
+import { colors, spacing } from "./theme.ts";
 
-export type PasscodeScreenProps = {
+export interface PasscodeScreenProps {
   onAccepted: (passcode: string) => void;
-};
+}
 
 /**
- * Der Zugang zum gemeinsamen Gartenstand. Ein Code für die ganze Familie statt
- * eigener Konten: es gibt genau einen Garten, und niemand soll sich ein
- * Passwort merken müssen. Der Code wird auf dem Gerät gespeichert, die Abfrage
- * kommt also nur beim ersten Mal.
- *
- * Eingabefeld und Knopf sind native Bedienelemente -- auf Android die
- * Systemtastatur mit Material-Feld, auf iOS SwiftUI.
+ * Der Zugang zum gemeinsamen Gartenstand: ein Code für die ganze Familie statt eigener Konten, denn
+ * es gibt genau einen Garten. Das Gerät speichert den Code, gefragt wird also nur beim ersten Mal.
+ * Eingabefeld und Knopf sind native Bedienelemente (Material auf Android, SwiftUI auf iOS).
  */
 export const PasscodeScreen = ({ onAccepted }: PasscodeScreenProps) => {
   const code = useNativeState("");

@@ -1,16 +1,16 @@
 import { Button, Host, Row, Switch } from "@expo/ui";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing } from "./theme";
+import { colors, spacing } from "./theme.ts";
 
-export type TopBarProps = {
+export interface TopBarProps {
   editMode: boolean;
   showLabels: boolean;
   onToggleEdit: () => void;
   onToggleLabels: () => void;
   /** Langes Drücken auf den Titel öffnet die Diagnose. */
   onDiagnostics: () => void;
-};
+}
 
 /**
  * Kopfzeile mit nativen Bedienelementen: auf Android Jetpack Compose, auf iOS

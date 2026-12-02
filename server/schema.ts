@@ -1,6 +1,7 @@
+// oxlint-disable-next-line eslint/no-restricted-imports -- Effect Schema ersetzt zod in einem eigenen Schritt, zusammen mit den Casts an den übrigen Grenzen.
 import { z } from "zod";
 
-import { SPECIES, type SpeciesId } from "../src/garden/species";
+import { isSpeciesId } from "#/garden/species.ts";
 
 /**
  * Der Endpunkt ist öffentlich erreichbar, deshalb wird jede Anfrage gegen ein
@@ -10,7 +11,7 @@ import { SPECIES, type SpeciesId } from "../src/garden/species";
 const point = z.object({ x: z.number().finite(), y: z.number().finite() });
 
 /** Unbekannte Arten werden abgewiesen -- der Renderer könnte sie nicht zeichnen. */
-const speciesId = z.string().refine((value): value is SpeciesId => value in SPECIES, {
+const speciesId = z.string().refine(isSpeciesId, {
   message: "unbekannte Art",
 });
 

@@ -2,8 +2,8 @@ import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { applyChanges, mergeRecords } from "../src/sync/merge";
-import type { GardenSnapshot, PlantChange, PlantRecord, PlantRecords } from "../src/sync/types";
+import { applyChanges, mergeRecords } from "#/sync/merge.ts";
+import type { GardenSnapshot, PlantChange, PlantRecord, PlantRecords } from "#/sync/types.ts";
 
 /**
  * Der Gartenstand in SQLite: eine Zeile pro Pflanze plus eine Revision, die
@@ -56,12 +56,10 @@ export class GardenStore {
   }
 
   /**
-   * Trägt die Änderungen eines Geräts ein und gibt den neuen Gesamtstand
-   * zurück. Der Zeitstempel kommt hier aus der Serveruhr -- eine einzige Uhr
-   * für alle Geräte ist der Grund, warum der Merge verlässlich ist.
-   *
-   * Lesen, Zusammenführen und Schreiben laufen in einer Transaktion, damit
-   * zwei gleichzeitig sendende Handys sich nicht überschreiben.
+   * Trägt die Änderungen eines Geräts ein und gibt den neuen Gesamtstand zurück. Der Zeitstempel
+   * kommt aus der Serveruhr, denn erst eine Uhr für alle Geräte macht den Merge verlässlich. Lesen,
+   * Zusammenführen und Schreiben teilen sich eine Transaktion, damit zwei Handys sich nicht
+   * überschreiben.
    */
   push(changes: PlantChange[]): GardenSnapshot {
     if (changes.length === 0) return this.snapshot();

@@ -1,19 +1,16 @@
 /**
- * Misst, was ein Frame kostet.
- *
- *   bun run bench
- *
- * Rastert die echte Szene über CanvasKit in Node. Die absoluten Zahlen sind
- * nicht die eines Handy-GPUs, aber die Verhältnisse zeigen, wo die Zeit
- * hingeht -- und die Anzahl der Zeichenbefehle ist direkt vergleichbar.
+ * Misst, was ein Frame kostet (`bun run bench`). Rastert die echte Szene über CanvasKit in Node:
+ * die absoluten Zahlen sind nicht die eines Handy-GPUs, aber die Verhältnisse und die Anzahl der
+ * Zeichenbefehle sind vergleichbar.
  */
 import type { SkCanvas } from "@shopify/react-native-skia";
 
-import { GARDEN_PLAN } from "../../src/garden/plan";
-import { speciesOf } from "../../src/garden/species";
-import { createGroundFlatPicture, createGroundTexturePicture } from "../../src/view/ground";
-import { createPlantPicture } from "../../src/view/plantArt";
-import { Skia } from "./skia-node";
+import { GARDEN_PLAN } from "#/garden/plan.ts";
+import { speciesOf } from "#/garden/species.ts";
+import { createGroundFlatPicture, createGroundTexturePicture } from "#/view/ground.ts";
+import { createPlantPicture } from "#/view/plant-art.ts";
+import { fail } from "./fail.ts";
+import { Skia } from "./skia-node.ts";
 
 const WIDTH = 780;
 const HEIGHT = 1436;
@@ -55,11 +52,15 @@ const restingPlants = (() => {
 
 const surface = Skia.Surface.Make(WIDTH, HEIGHT);
 
-if (!surface) throw new Error("Surface konnte nicht erzeugt werden");
+if (!surface) fail("Surface konnte nicht erzeugt werden");
 
 const canvas: SkCanvas = surface.getCanvas();
 
-type Layers = { texture: boolean; ground: boolean; plants: boolean };
+interface Layers {
+  texture: boolean;
+  ground: boolean;
+  plants: boolean;
+}
 
 const drawFrame = (scale: number, offset: number, layers: Layers, worldX = 0, worldY = 0) => {
   canvas.clear(Skia.Color("#8fb26e"));

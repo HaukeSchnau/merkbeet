@@ -236,12 +236,12 @@ importers:
         specifier: ^4.4.3
         version: 4.4.3
     devDependencies:
-      '@oxlint/plugins':
-        specifier: 1.94.0
-        version: 1.94.0
+      '@schnau/oxlint':
+        specifier: ^0.1.0
+        version: 0.1.0(vite-plus@1.8.0(@types/node@26.2.0)(@vitest/ui@5.1.1)(terser@5.50.0)(yaml@2.9.0))
       '@schnau/tsconfig':
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: ^0.1.2
+        version: 0.1.2
       '@types/bun':
         specifier: ^1.3.14
         version: 1.3.14
@@ -1378,8 +1378,18 @@ packages:
       '@types/react':
         optional: true
 
-  '@schnau/tsconfig@0.1.1':
-    resolution: {integrity: sha512-mLrQmKG5grlce+587FTjGqbDbeasUJmX5dVKR41Te4oItMdipxwUHdFY6kOw93XgjH+fItdCEbgnvQynpuY9GA==}
+  '@schnau/oxlint@0.1.0':
+    resolution: {integrity: sha512-lppWMeD0T1MJisEHGXS9U0bgwLblI6g/vWwr84IdNKknOxN09A6mCTWh4cYnmOLDoSGvweTulWbovTzDXK56AA==}
+    engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
+    peerDependencies:
+      '@effect/tsgo': ^0.73.4
+      vite-plus: ^1.8.0
+    peerDependenciesMeta:
+      '@effect/tsgo':
+        optional: true
+
+  '@schnau/tsconfig@0.1.2':
+    resolution: {integrity: sha512-5UEizB7JuLx6afulVjjuQgdL6i4oAegFn/ag0tRC17fTNNIGzi2upNQk0yphce2VDSksAOgaaB9RBs+sNpnOeA==}
 
   '@shopify/react-native-skia@2.6.2':
     resolution: {integrity: sha512-NzZ3+MRedZAUhguWw9DTCpWFd09Bq+tdGWhimGfJLGckuyoWGyimTiNTmaO2DeeivHTnGdv+eXbw7j/AV3LkRQ==}
@@ -4967,7 +4977,12 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.18
 
-  '@schnau/tsconfig@0.1.1': {}
+  '@schnau/oxlint@0.1.0(vite-plus@1.8.0(@types/node@26.2.0)(@vitest/ui@5.1.1)(terser@5.50.0)(yaml@2.9.0))':
+    dependencies:
+      '@oxlint/plugins': 1.94.0
+      vite-plus: 1.8.0(@types/node@26.2.0)(@vitest/ui@5.1.1)(terser@5.50.0)(yaml@2.9.0)
+
+  '@schnau/tsconfig@0.1.2': {}
 
   '@shopify/react-native-skia@2.6.2(react-native-reanimated@4.5.1(react-native-worklets@0.10.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)(supports-color@8.1.1))(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3))(react-native@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.86.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.2.3)(supports-color@8.1.1))(react@19.2.3)':
     dependencies:

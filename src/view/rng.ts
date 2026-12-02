@@ -2,14 +2,14 @@
  * Deterministischer Zufall. Jede Pflanze bekommt aus ihrer id denselben Seed,
  * damit sie bei jedem Rendern und in jeder Sitzung identisch aussieht.
  */
-export type Rng = {
+export interface Rng {
   /** Gleichverteilt in [min, max). */
   range: (min: number, max: number) => number;
   /** Gleichverteilt in [0, 1). */
   next: () => number;
   /** Streuung um `center` mit Amplitude `spread`. */
   jitter: (center: number, spread: number) => number;
-};
+}
 
 const hashString = (value: string): number => {
   let h = 2166136261;

@@ -2,14 +2,14 @@ import { Button, Host } from "@expo/ui";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, spacing } from "./theme";
+import { colors, spacing } from "./theme.ts";
 
-export type EditBarProps = {
+export interface EditBarProps {
   /** Wartet gerade auf den Tipp an die Stelle, an der gepflanzt wird. */
   placing: boolean;
   onAdd: () => void;
   onCancel: () => void;
-};
+}
 
 /**
  * Die Leiste im Bearbeiten-Modus.

@@ -12,23 +12,17 @@ import {
   type SkPicture,
 } from "@shopify/react-native-skia";
 
-import { GARDEN_PLAN, SOUTH_WALL_Y, WEST_WALL_X } from "../garden/plan";
-import type { GardenArea, Point, Rect } from "../garden/types";
-import { over } from "./color";
-import { makeRng, type Rng } from "./rng";
-import { textWidth } from "./text";
+import { GARDEN_PLAN, SOUTH_WALL_Y, WEST_WALL_X } from "#/garden/plan.ts";
+import type { GardenArea, Point, Rect } from "#/garden/types.ts";
+import { over } from "./color.ts";
+import { makeRng, type Rng } from "./rng.ts";
+import { textWidth } from "./text.ts";
 
 /**
- * Der Untergrund: Rasen, Haus, Terrasse und Beeterde. Alles zusammen wird
- * einmal als Skia-Picture aufgezeichnet, weil sich daran nichts ändert.
- * Texturen sind gestreute Vektorprimitive, keine Bilddateien -- damit bleibt
- * der Plan bei jedem Zoomfaktor scharf.
- *
- * Wichtig für die Bildrate: gleichartige Streuung landet in **einem**
- * Sammelpfad und wird mit einem Aufruf gezeichnet. Einzeln gezeichnet kostete
- * derselbe Untergrund über hundert Millisekunden pro Frame, weil Skia pro
- * Aufruf Farbe, Clip und Zustand neu aufsetzt. Weichzeichner sind aus demselben
- * Grund vermieden: ein Maskenfilter wird bei jeder Zoomstufe neu berechnet.
+ * Der Untergrund aus Rasen, Haus, Terrasse und Beeterde, einmal als Skia-Picture aufgezeichnet.
+ * Texturen sind gestreute Vektorformen, damit der Plan bei jedem Zoom scharf bleibt. Gleichartige
+ * Streuung landet in einem Sammelpfad und wird mit einem Aufruf gezeichnet, und Weichzeichner
+ * fehlen, weil ein Maskenfilter bei jeder Zoomstufe neu rechnet (docs/performance.md).
  */
 
 /** Die Materialfarben des Plans. Auch das App-Icon greift darauf zu. */
@@ -160,15 +154,10 @@ const scatter = (rect: Rect, count: number, rng: Rng, place: (x: number, y: numb
 const TILE = 2;
 
 /**
- * Zerlegt eine Fläche in Kacheln und zeichnet jede für sich.
- *
- * Der Grund ist die Bildrate beim Hineinzoomen: ein einziger Pfad über den
- * ganzen Garten wird von Skia komplett verarbeitet, auch wenn nur ein Bruchteil
- * im Bild ist. Pro Kachel ein Pfad heißt, dass alles außerhalb des Ausschnitts
- * mit einem billigen Rechteckvergleich wegfällt.
- *
- * `density` ist die Streuung pro Quadratmeter, damit alle Kacheln gleich dicht
- * aussehen, egal wie sie am Rand angeschnitten sind.
+ * Zerlegt eine Fläche in Kacheln und zeichnet jede für sich: Skia verarbeitet einen Pfad ganz,
+ * auch wenn nur ein Bruchteil im Bild ist, eine Kachel außerhalb fällt dagegen per
+ * Rechteckvergleich weg. `density` ist die Streuung pro Quadratmeter, damit angeschnittene
+ * Randkacheln gleich dicht sind.
  */
 const perTile = (
   rect: Rect,
@@ -347,16 +336,9 @@ const drawBed = (canvas: SkCanvas, path: SkPath, rect: Rect, rng: Rng, outline: 
 };
 
 /**
- * Schlagschatten von Haus- und Terrassenwand auf das Beet.
- *
- * Eine Treppe aus Bändern statt eines Weichzeichners, und deckend statt mit
- * Deckkraft: die Bänder liegen auf der Erdgrundfarbe, also lässt sich die
- * Abstufung vorher ausrechnen. Mit Deckkraft übereinandergelegt war das bei
- * starkem Zoom ein spürbarer Posten, weil dieselbe Fläche fünfmal gemischt
- * wurde.
- *
- * Wird vor der Textur gezeichnet -- ob Erdschollen über oder unter dem Schatten
- * liegen, sieht man nicht.
+ * Schlagschatten von Haus- und Terrassenwand auf das Beet: eine Treppe aus deckenden Bändern statt
+ * eines Weichzeichners. Die Bänder liegen auf der Erdgrundfarbe, also ist die Abstufung vorher
+ * ausgerechnet. Er wird vor der Textur gezeichnet; ob Erdschollen darüber liegen, sieht man nicht.
  */
 const drawWallShadow = (canvas: SkCanvas, bedRight: number, bedBottom: number) => {
   const steps = 5;

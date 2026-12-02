@@ -8,7 +8,7 @@ plugin({
   name: "skia-node",
   setup(build) {
     build.module("@shopify/react-native-skia", async () => ({
-      exports: await import("./skia-node"),
+      exports: await import("./skia-node.ts"),
       loader: "object",
     }));
   },

@@ -1,7 +1,10 @@
 {
   "extends": ["@schnau/tsconfig", "expo/tsconfig.base"],
   "compilerOptions": {
-    "types": ["bun"]
+    "types": ["bun"],
+    // Bun 1.4 löst `#/`-Importe über package.json `imports` nicht auf, wohl aber über `paths`, und
+    // der Sync-Dienst und die Vorschau-Skripte laufen unter Bun. Entfällt, sobald Bun `#/` kennt.
+    "paths": { "#/*": ["./src/*"] }
   },
-  "exclude": ["node_modules", "android", "ios", "dist", "deploy", "tools/oxlint/anti-slop"]
+  "exclude": ["node_modules", "android", "ios", "dist", "deploy"]
 }

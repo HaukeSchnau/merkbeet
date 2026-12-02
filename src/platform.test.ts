@@ -3,14 +3,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * Stolperdraht gegen Browser-Annahmen im gemeinsamen Code.
- *
- * `window.location.search` hat einen ausgelieferten iOS-Build beim Start
- * abgeschossen: React Native definiert `window` durchaus, aber `location`
- * nicht -- `typeof window === "undefined"` ist deshalb keine taugliche Prüfung
- * auf "läuft im Browser". Die Quellen werden hier abgesucht, weil sich das mit
- * einem Test der Logik nicht fangen lässt: der Absturz passiert erst auf dem
- * Gerät.
+ * Stolperdraht gegen Browser-Annahmen im gemeinsamen Code. React Native definiert `window`, aber
+ * nicht `location`, und `window.location.search` hat so einen ausgelieferten iOS-Build beim Start
+ * abgeschossen. Der Test sucht die Quellen ab, weil der Absturz erst auf dem Gerät passiert.
  */
 
 const dateien = (verzeichnis: string): string[] =>

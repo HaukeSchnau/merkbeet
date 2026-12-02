@@ -37,7 +37,7 @@
             pname = "merkbeet-pnpm-dependencies";
             inherit pnpm src version;
             fetcherVersion = 4;
-            hash = "sha256-vcLgdt3WCTTt9d8UU0FH9Wa6CBHFfNi5vSt9+OvqzmI=";
+            hash = "sha256-SwGtIbgY6NBNvQRwkccU37M8H/1zuoajpbwFidc3XaE=";
           };
 
           # Der Web-Client als statischer Export. Läuft unter dem Basispfad /,

@@ -12,14 +12,14 @@ import {
 import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
-import { speciesOf } from "../garden/species";
-import type { Plant, PlantEdits, PlantId } from "../garden/types";
-import { resolvePhotoUri } from "../sync/endpoint";
-import { formatGermanDate, parseGermanDate, todayIso } from "./dates";
-import { pickAndUploadPhoto } from "./photos";
-import { colors, radii, spacing } from "./theme";
+import { speciesOf } from "#/garden/species.ts";
+import type { Plant, PlantEdits, PlantId } from "#/garden/types.ts";
+import { resolvePhotoUri } from "#/sync/endpoint.ts";
+import { formatGermanDate, parseGermanDate, todayIso } from "./dates.ts";
+import { pickAndUploadPhoto } from "./photos.ts";
+import { colors, radii, spacing } from "./theme.ts";
 
-export type PlantSheetProps = {
+export interface PlantSheetProps {
   plant: Plant | null;
   editMode: boolean;
   /** Fotos gehen zum Server, dafür wird der Zugangscode gebraucht. */
@@ -32,17 +32,14 @@ export type PlantSheetProps = {
    */
   onEdit: (id: PlantId, edits: PlantEdits) => void;
   onRemove: () => void;
-};
+}
 
 const komma = (value: number) => value.toFixed(1).replace(".", ",");
 
 /**
- * Detailkarte einer Pflanze als natives Bottom Sheet.
- *
- * Im Lesemodus reine Anzeige, im Bearbeiten-Modus mit Eingabefeldern -- damit
- * im Alltag nichts versehentlich verändert wird. Die Größe ist ein Slider statt
- * zweier Knöpfe: eine Pflanze wächst stufenlos, und auf dem Gerät ist das der
- * Regler, den das System selbst benutzt.
+ * Detailkarte einer Pflanze als natives Bottom Sheet. Eingabefelder gibt es nur im
+ * Bearbeiten-Modus, damit im Alltag nichts versehentlich verändert wird. Die Größe ist ein Slider,
+ * weil eine Pflanze stufenlos wächst und das System selbst diesen Regler benutzt.
  */
 export const PlantSheet = ({
   plant,
@@ -133,7 +130,7 @@ export const PlantSheet = ({
                   />
                 </FieldGroup.Section>
 
-                <FieldGroup.Section title={`Grösse — ${komma(diameter)} m Durchmesser`}>
+                <FieldGroup.Section title={`Grösse: ${komma(diameter)} m Durchmesser`}>
                   <Slider
                     value={diameter}
                     min={0.2}

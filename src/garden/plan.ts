@@ -1,21 +1,10 @@
-import type { GardenPlan, Plant } from "./types";
+import type { GardenPlan, Plant } from "./types.ts";
 
 /**
- * Der digitalisierte Garten der Eltern.
- *
- * Quelle ist die Handskizze in `docs/reference/garden-sketch.jpg`. Von den vier
- * dort notierten Massen sind drei direkt uebernommen:
- *
- *   19,50 m  Gesamtlaenge des Beetes (West nach Ost)
- *    7,60 m  Laenge des Westarms (Nord nach Sued)
- *    2,50 m  Breite des Westarms
- *    2,30 m  Tiefe des Suedarms
- *
- * Daraus folgt die Terrassentiefe 7,60 - 2,30 = 5,30 m. Alles Uebrige ist aus
- * den Proportionen der Skizze geschaetzt und in `docs/garden-model.md`
- * einzeln als Annahme vermerkt.
- *
- * Ursprung (0,0) ist die Nordwestecke des Beetes. Norden ist oben.
+ * Der digitalisierte Garten der Eltern nach der Handskizze `docs/reference/garden-sketch.jpg`.
+ * Die Masse des Beetes stehen auf der Skizze, alles Uebrige ist aus ihren Proportionen geschaetzt
+ * und in `docs/garden-model.md` einzeln als Annahme vermerkt. Ursprung (0,0) ist die Nordwestecke
+ * des Beetes, Norden ist oben.
  */
 
 const BED_LENGTH = 19.5;

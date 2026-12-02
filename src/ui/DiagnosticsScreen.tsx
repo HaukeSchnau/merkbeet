@@ -1,22 +1,20 @@
 import { useEffect, useState } from "react";
 import { Dimensions, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { SERVER_BASE } from "../sync/endpoint";
-import { SkiaProbe, type SkiaProbeResult } from "./SkiaProbe";
-import { colors, radii, spacing } from "./theme";
+import { SERVER_BASE } from "#/sync/endpoint.ts";
+import { SkiaProbe, type SkiaProbeResult } from "./SkiaProbe.tsx";
+import { colors, radii, spacing } from "./theme.ts";
 
 /**
- * Diagnose für Geräte, an die ich nicht herankomme.
- *
- * Erreichbar über `?diag=1`. Bewusst ohne Skia und ohne Expo UI -- wenn dieser
- * Bildschirm reagiert, die App aber nicht, liegt es an einer dieser beiden
- * Schichten und nicht an JavaScript oder am Netz.
- *
- * Der Bericht geht an den Server, damit ich ihn selbst lesen kann, statt ihn
- * abtippen zu lassen.
+ * Diagnose für Geräte, an die ich nicht herankomme, erreichbar über `?diag=1`. Bewusst ohne Skia
+ * und ohne Expo UI: reagiert dieser Bildschirm, die App aber nicht, liegt es an einer dieser beiden
+ * Schichten. Der Bericht geht an den Server, damit ich ihn selbst lesen kann.
  */
 
-type Befund = { name: string; wert: string };
+interface Befund {
+  name: string;
+  wert: string;
+}
 
 /** Was die Probe von einem Kontext liest; im Browser kann jeder Teil fehlen. */
 interface ProbeContext {
@@ -126,7 +124,8 @@ const zeichenprobe = (): Befund[] => {
 };
 
 export const DiagnosticsScreen = () => {
-  const [befunde, setBefunde] = useState<Befund[]>([]);
+  const [befunde] = useState<Befund[]>(() => [...umgebung(), ...webglBefunde(), ...zeichenprobe()]);
+
   const [gesendet, setGesendet] = useState<string | null>(null);
   const [tippZaehler, setTippZaehler] = useState(0);
   const [skiaLaeuft, setSkiaLaeuft] = useState(false);
@@ -137,10 +136,6 @@ export const DiagnosticsScreen = () => {
    * (Viewport, touch-action) und nicht an React oder Skia.
    */
   const [roh, setRoh] = useState({ touchstart: 0, pointerdown: 0, click: 0 });
-
-  useEffect(() => {
-    setBefunde([...umgebung(), ...webglBefunde(), ...zeichenprobe()]);
-  }, []);
 
   useEffect(() => {
     if (Platform.OS !== "web") return;
@@ -160,7 +155,6 @@ export const DiagnosticsScreen = () => {
       for (const [art, fn] of listener) document.removeEventListener(art, fn);
     };
     // roh wird nur im Updater gelesen, deshalb bewusst nicht in den Abhängigkeiten.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const senden = async () => {
@@ -179,7 +173,7 @@ export const DiagnosticsScreen = () => {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Merkbeet — Diagnose</Text>
+      <Text style={styles.title}>Merkbeet-Diagnose</Text>
       <Text style={styles.hint}>
         Dieser Bildschirm benutzt weder Skia noch native Bedienelemente. Wenn hier alles reagiert,
         die App aber nicht, liegt es an einer dieser beiden Schichten.

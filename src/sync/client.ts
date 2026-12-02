@@ -1,5 +1,5 @@
-import { SERVER_BASE } from "./endpoint";
-import type { GardenSnapshot, PlantChange, PlantRecords } from "./types";
+import { SERVER_BASE } from "./endpoint.ts";
+import type { GardenSnapshot, PlantChange, PlantRecords } from "./types.ts";
 
 /**
  * Die HTTP-Schicht zum Sync-Dienst. Bewusst dünn: Zusammenführen passiert im

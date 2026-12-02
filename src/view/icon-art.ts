@@ -6,20 +6,15 @@ import {
   type SkPaint,
 } from "@shopify/react-native-skia";
 
-import { speciesOf, type Species } from "../garden/species";
-import { MATERIAL } from "./ground";
-import { createPlantPicture, drawStar } from "./plantArt";
-import { makeRng } from "./rng";
+import { speciesOf, type Species } from "#/garden/species.ts";
+import { MATERIAL } from "./ground.ts";
+import { createPlantPicture, drawStar } from "./plant-art.ts";
+import { makeRng } from "./rng.ts";
 
 /**
- * Das App-Icon wird aus demselben Code gezeichnet wie der Garten selbst: die
- * Sternmagnolie von oben, auf Beeterde. Sie ist die größte Pflanze im echten
- * Beet der Eltern und trägt weiße Sternblüten -- weiß auf dunkelgrün liest sich
- * auch als 48-Pixel-Symbol noch.
- *
- * Alles wird in einem Koordinatensystem von 0..1 gezeichnet und über die Matrix
- * auf die Zielgröße skaliert, damit dieselbe Funktion 1024er Icons und ein
- * 64er Favicon liefert.
+ * Das App-Icon kommt aus demselben Code wie der Garten: die Sternmagnolie von oben auf Beeterde,
+ * weiß auf Dunkelgrün, das sich auch als 48-Pixel-Symbol noch liest. Gezeichnet wird in 0..1 und
+ * über die Matrix skaliert, damit dieselbe Funktion 1024er Icons und ein 64er Favicon liefert.
  */
 
 export type IconVariant =

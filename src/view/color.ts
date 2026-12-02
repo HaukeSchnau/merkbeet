@@ -1,15 +1,8 @@
 /**
- * Farben vorab mischen.
- *
- * Die Bodentextur liegt immer direkt auf der Grundfarbe ihrer Fläche. Statt sie
- * mit Deckkraft darüber zu zeichnen, wird das Ergebnis einmal ausgerechnet und
- * deckend gezeichnet -- dann muss Skia beim Zeichnen nicht pro Pixel mischen.
- * Bei starkem Zoom ist genau das der Engpass, weil dieselben Formen dann sehr
- * viele Pixel bedecken.
- *
- * Der Unterschied ist dort sichtbar, wo sich zwei Texturschichten überlagern:
- * die obere dunkelt die untere nicht weiter ab. Bei Erde und Gras fällt das
- * nicht auf.
+ * Farben vorab mischen: die Bodentextur liegt immer auf der Grundfarbe ihrer Fläche, also wird das
+ * Ergebnis einmal ausgerechnet und deckend gezeichnet, statt dass Skia bei starkem Zoom pro Pixel
+ * mischt. Wo sich zwei Texturschichten überlagern, dunkelt die obere die untere nicht weiter ab;
+ * bei Erde und Gras fällt das nicht auf.
  */
 
 const parse = (hex: string): [number, number, number] => {
