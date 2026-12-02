@@ -7,6 +7,7 @@ allowBuilds:
   # Für den Android-Build ist es zwingend.
   "@shopify/react-native-skia": true
 minimumReleaseAgeExclude:
+  - "@schnau/oxlint"
   - "@schnau/tsconfig"
 pmOnFail: error
 catalog:

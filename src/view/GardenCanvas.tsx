@@ -26,39 +26,48 @@ import {
   type SharedValue,
 } from "react-native-reanimated";
 
-import { GARDEN_PLAN } from "../garden/plan";
-import { speciesOf, type Species } from "../garden/species";
-import type { Plant, PlantId, Point } from "../garden/types";
-import { colors } from "../ui/theme";
+import { GARDEN_PLAN } from "#/garden/plan.ts";
+import { speciesOf, type Species } from "#/garden/species.ts";
+import type { Plant, PlantId, Point } from "#/garden/types.ts";
+import { colors } from "#/ui/theme.ts";
 import {
   createGroundAnnotationsPicture,
   createGroundFlatPicture,
   createGroundTexturePicture,
-} from "./ground";
-import { createPlantPicture } from "./plantArt";
-import { textWidth } from "./text";
-import { clampTranslation, resetViewport, scaleLimits, useViewport, type Screen } from "./viewport";
+} from "./ground.ts";
+import { createPlantPicture } from "./plant-art.ts";
+import { textWidth } from "./text.ts";
+import {
+  clampTranslation,
+  resetViewport,
+  scaleLimits,
+  useViewport,
+  type Screen,
+} from "./viewport.ts";
 
 /** Mindestradius eines Antippziels in Pixeln -- kleine Pflanzen bleiben treffbar. */
 const MIN_TOUCH_RADIUS = 24;
 
 /**
- * Ab welcher Zoomstufe (Pixel pro Meter) Etiketten und Bodentextur gezeichnet
- * werden. In der Übersicht überlagern sich die Namen ohnehin, und die Textur
- * ist zu klein, um etwas beizutragen -- genau dort ist aber der ganze Garten
- * im Bild und damit am teuersten. Die zwei Schwellen bilden eine Hysterese,
- * damit es an der Grenze nicht flackert.
+ * Ab welcher Zoomstufe (Pixel pro Meter) Etiketten und Bodentextur gezeichnet werden. In der
+ * Übersicht überlagern sich die Namen, und die Textur kostet dort am meisten, weil der ganze Garten
+ * im Bild ist. Die zwei Schwellen bilden eine Hysterese, damit es an der Grenze nicht flackert.
  */
 const DETAIL_ON = 52;
 const DETAIL_OFF = 44;
 
-type HitTarget = { id: PlantId; x: number; y: number; r: number };
+interface HitTarget {
+  id: PlantId;
+  x: number;
+  y: number;
+  r: number;
+}
 
-type DragState = {
+interface DragState {
   id: SharedValue<PlantId | null>;
   dx: SharedValue<number>;
   dy: SharedValue<number>;
-};
+}
 
 const diameterOf = (plant: Plant, species: Species) =>
   plant.diameterMeters ?? species.defaultDiameterMeters;
@@ -76,14 +85,14 @@ const usePlantPictures = (plants: Plant[]): Map<PlantId, SkPicture> =>
     return pictures;
   }, [plants]);
 
-type PlantLabelProps = {
+interface PlantLabelProps {
   plant: Plant;
   text: string;
   font: SkFont;
   radiusMeters: number;
   viewport: ReturnType<typeof useViewport>;
   drag: DragState;
-};
+}
 
 /**
  * Etiketten liegen ausserhalb der Weltgruppe und werden pro Frame auf
@@ -158,7 +167,7 @@ const Compass = ({ screen, font }: { screen: Screen; font: SkFont | null }) => {
   );
 };
 
-export type GardenCanvasProps = {
+export interface GardenCanvasProps {
   plants: Plant[];
   showLabels: boolean;
   editMode: boolean;
@@ -168,7 +177,7 @@ export type GardenCanvasProps = {
   onSelect: (id: PlantId | null) => void;
   onMove: (id: PlantId, position: Point) => void;
   onPlace: (position: Point) => void;
-};
+}
 
 export const GardenCanvas = ({
   plants,
@@ -233,13 +242,9 @@ export const GardenCanvas = ({
   const ordered = useMemo(() => [...plants].sort((a, b) => a.position.y - b.position.y), [plants]);
 
   /**
-   * Alle ruhenden Pflanzen in einem einzigen Bild.
-   *
-   * Vorher war jede Pflanze ein eigener Skia-Knoten mit eigenem Derived Value.
-   * Die wurden bei jeder Zoom- und Schiebebewegung alle neu aufgezeichnet --
-   * fünfzig Knoten pro Frame, obwohl sich an den Pflanzen nichts ändert. Jetzt
-   * wird nur neu gebaut, wenn sich die Pflanzen wirklich ändern oder eine
-   * angehoben wird.
+   * Alle ruhenden Pflanzen in einem einzigen Bild. Es entsteht nur neu, wenn sich die Pflanzen
+   * ändern oder eine angehoben wird, nicht bei jeder Zoom- und Schiebebewegung
+   * (docs/performance.md).
    */
   const restingPlants = useMemo(
     () =>

@@ -1,8 +1,8 @@
 import { assert, describe, expect, it } from "vite-plus/test";
 
-import type { Plant } from "../garden/types";
-import { applyChange, applyChanges, coalesceChange, mergeRecords, resolvePlants } from "./merge";
-import type { PlantChange, PlantRecords } from "./types";
+import type { Plant } from "#/garden/types.ts";
+import { applyChange, applyChanges, coalesceChange, mergeRecords, resolvePlants } from "./merge.ts";
+import type { PlantChange, PlantRecords } from "./types.ts";
 
 const SEED: Plant[] = [
   { id: "rose-1", speciesId: "rose", position: { x: 1, y: 1 }, diameterMeters: 0.9 },

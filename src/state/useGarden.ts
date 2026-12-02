@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 
-import type { SpeciesId } from "../garden/species";
-import type { Plant, PlantEdits, PlantId, Point } from "../garden/types";
-import { isUnchanged, pullGarden, pushGarden, type SyncFailure } from "../sync/client";
-import { coalesceChange, resolvePlants } from "../sync/merge";
-import type { PlantChange } from "../sync/types";
+import type { SpeciesId } from "#/garden/species.ts";
+import type { Plant, PlantEdits, PlantId, Point } from "#/garden/types.ts";
+import { isUnchanged, pullGarden, pushGarden, type SyncFailure } from "#/sync/client.ts";
+import { coalesceChange, resolvePlants } from "#/sync/merge.ts";
+import { EDITABLE_FIELDS, type PlantChange } from "#/sync/types.ts";
 import {
   EMPTY_GARDEN,
   effectiveRecords,
@@ -15,7 +15,7 @@ import {
   saveGarden,
   savePasscode,
   type LocalGarden,
-} from "./persistence";
+} from "./persistence.ts";
 
 /** Wie oft im Hintergrund nachgefragt wird, solange die App offen ist. */
 const POLL_INTERVAL_MS = 20_000;
@@ -24,15 +24,15 @@ const POLL_INTERVAL_MS = 20_000;
 const PUSH_DEBOUNCE_MS = 1_200;
 const SAVE_DEBOUNCE_MS = 400;
 
-export type SyncStatus = {
+export interface SyncStatus {
   state: "startup" | "synced" | "syncing" | "offline" | "unauthorized";
   /** Eigene Änderungen, die noch nicht beim Server sind. */
   pendingCount: number;
   /** Zeitpunkt des letzten erfolgreichen Abgleichs. */
   lastSyncedAt: number | null;
-};
+}
 
-export type Garden = {
+export interface Garden {
   plants: Plant[];
   /** Vor dem Laden wird nichts gezeichnet, damit keine alten Stände aufblitzen. */
   ready: boolean;
@@ -46,7 +46,7 @@ export type Garden = {
   editPlant: (id: PlantId, edits: PlantEdits) => void;
   addPlant: (speciesId: SpeciesId, position: Point) => PlantId;
   removePlant: (id: PlantId) => void;
-};
+}
 
 const failureState = (failure: SyncFailure): SyncStatus["state"] =>
   failure.kind === "unauthorized" ? "unauthorized" : "offline";
@@ -186,8 +186,8 @@ export const useGarden = (): Garden => {
       // `undefined` heißt in der App "Feld leeren"; im Sync-Format ist das null.
       const fields: PlantChange["fields"] = {};
 
-      for (const [field, value] of Object.entries(edits)) {
-        fields[field as keyof PlantEdits] = value ?? null;
+      for (const field of EDITABLE_FIELDS) {
+        if (field in edits) fields[field] = edits[field] ?? null;
       }
 
       queue({ id, fields });

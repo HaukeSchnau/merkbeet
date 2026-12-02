@@ -1,11 +1,7 @@
 /**
- * Artenkatalog: pro Pflanzenart der Anzeigename und die Anweisung, wie sie
- * auf dem Plan gezeichnet wird.
- *
- * `art` ist bewusst eine Union: solange es keine gezeichneten Assets gibt,
- * wird jede Art prozedural aus Form + Palette gerendert. Sobald ein Bild
- * vorliegt, wird nur dieser eine Eintrag auf `{ kind: "asset", ... }`
- * umgestellt -- der Renderer und die Daten bleiben unveraendert.
+ * Artenkatalog: pro Art der Anzeigename und wie sie auf dem Plan gezeichnet wird. `art` ist eine
+ * Union, damit eine Art mit gezeichnetem Bild nur ihren Eintrag auf `{ kind: "asset", ... }`
+ * umstellt; Renderer und Daten bleiben unveraendert.
  */
 
 /** Grundform der Blattmasse von oben gesehen. */
@@ -24,7 +20,7 @@ export type BloomStyle =
   | "umbel" // flache Bluetendolden, z.B. Spiere
   | "star"; // sternfoermige Einzelblueten, z.B. Sternmagnolie
 
-export type PlantPalette = {
+export interface PlantPalette {
   /** Aeusserster Blattkranz. Ohne Angabe wird `leafDark` verwendet. */
   leafTip?: string;
   leafDark: string;
@@ -32,7 +28,7 @@ export type PlantPalette = {
   leafLight: string;
   bloom?: string;
   bloomCore?: string;
-};
+}
 
 export type SpeciesArt =
   | { kind: "procedural"; form: PlantForm; bloom: BloomStyle; palette: PlantPalette }
@@ -47,13 +43,13 @@ export type SpeciesArt =
       footprintScale?: number;
     };
 
-export type Species = {
+export interface Species {
   name: string;
   botanical?: string;
   /** Kronendurchmesser in Metern, wenn eine Pflanze keinen eigenen Wert hat. */
   defaultDiameterMeters: number;
   art: SpeciesArt;
-};
+}
 
 /**
  * Haelt die Schluessel als Literale fest (fuer `SpeciesId`), waehrend die Werte
@@ -250,6 +246,9 @@ export const SPECIES = defineCatalog({
 
 export type SpeciesId = keyof typeof SPECIES;
 
-export const SPECIES_IDS = Object.keys(SPECIES) as SpeciesId[];
+/** `Object.hasOwn`, weil `in` auch geerbte Namen wie `toString` findet. */
+export const isSpeciesId = (value: string): value is SpeciesId => Object.hasOwn(SPECIES, value);
+
+export const SPECIES_IDS = Object.keys(SPECIES).filter(isSpeciesId);
 
 export const speciesOf = (id: SpeciesId): Species => SPECIES[id];

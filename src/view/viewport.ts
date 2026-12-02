@@ -1,18 +1,21 @@
 import { useSharedValue, type SharedValue } from "react-native-reanimated";
 
-import type { Rect } from "../garden/types";
+import type { Rect } from "#/garden/types.ts";
 
 /**
  * Bildschirmkoordinate = Weltmeter * scale + translation.
  * `scale` ist damit direkt "Pixel pro Meter".
  */
-export type Viewport = {
+export interface Viewport {
   tx: SharedValue<number>;
   ty: SharedValue<number>;
   scale: SharedValue<number>;
-};
+}
 
-export type Screen = { width: number; height: number };
+export interface Screen {
+  width: number;
+  height: number;
+}
 
 /** Zoomstufe, bei der der ganze Plan auf den Bildschirm passt. */
 export const fitScale = (bounds: Rect, screen: Screen): number =>

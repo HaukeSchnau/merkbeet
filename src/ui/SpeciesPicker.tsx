@@ -1,14 +1,14 @@
 import { BottomSheet, Host, List, ListItem, Text } from "@expo/ui";
 import { StyleSheet, View } from "react-native";
 
-import { SPECIES, SPECIES_IDS, type SpeciesId } from "../garden/species";
-import { colors, radii } from "./theme";
+import { SPECIES, SPECIES_IDS, type SpeciesId } from "#/garden/species.ts";
+import { colors, radii } from "./theme.ts";
 
-export type SpeciesPickerProps = {
+export interface SpeciesPickerProps {
   visible: boolean;
   onPick: (id: SpeciesId) => void;
   onCancel: () => void;
-};
+}
 
 /** Farbtupfer als Vorschau -- dieselbe Palette, die der Plan verwendet. */
 const swatchColor = (id: SpeciesId): string => {

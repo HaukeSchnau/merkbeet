@@ -1,5 +1,5 @@
-import { GARDEN_PLAN } from "../garden/plan";
-import type { Plant, PlantEdits, PlantId } from "../garden/types";
+import { GARDEN_PLAN } from "#/garden/plan.ts";
+import type { Plant, PlantEdits, PlantId } from "#/garden/types.ts";
 import {
   EDITABLE_FIELDS,
   type EditableField,
@@ -7,22 +7,21 @@ import {
   type PlantChange,
   type PlantRecord,
   type PlantRecords,
-} from "./types";
+} from "./types.ts";
 
 /**
- * Zusammenfuehren von Gartenstaenden.
- *
- * Regel: pro **Feld** gewinnt der juengere Zeitstempel, nicht pro Pflanze.
- * Pflanzenweit zu gewinnen waere weniger Code, wuerde aber genau den
- * Alltagsfall verlieren: einer setzt am Pflanztag Positionen um, waehrend die
- * andere Notizen schreibt. Eine der beiden Arbeiten waere stillschweigend weg.
- *
- * Alles hier ist rein und wird von Client und Server gemeinsam benutzt.
+ * Zusammenfuehren von Gartenstaenden: pro Feld gewinnt der juengere Zeitstempel, nicht pro Pflanze.
+ * Sonst ginge im Alltagsfall eine Arbeit verloren: einer setzt Positionen um, waehrend die andere
+ * Notizen schreibt. Alles hier ist rein und wird von Client und Server gemeinsam benutzt.
  */
 
-/** Stabiler Vergleich zweier Feldwerte -- `position` ist ein Objekt. */
-const sameValue = (a: FieldValue | undefined, b: FieldValue | undefined): boolean =>
-  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Zwei Feldwerte sind gleich, wenn sie dasselbe meinen; `position` ist ein Punkt. */
+const sameValue = (a: FieldValue, b: FieldValue): boolean => {
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Nur `typeof` trennt den Punkt von Text und Zahl.
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return a === b;
+
+  return a.x === b.x && a.y === b.y;
+};
 
 /**
  * Entscheidet zwischen zwei Staenden desselben Feldes. Bei gleichem
@@ -103,7 +102,7 @@ export const applyChange = (
     if (!change.fields || !(field in change.fields)) continue;
     const value = change.fields[field] ?? null;
 
-    if (sameValue(next.fields[field]?.value, value)) continue;
+    if (sameValue(next.fields[field]?.value ?? null, value)) continue;
     next.fields[field] = { value, at };
   }
 
@@ -138,22 +137,28 @@ const readField = <K extends EditableField>(
 
   if (!state || state.value === null) return undefined;
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Die eine Stelle, an der ein Wert wieder an sein Feld gebunden wird, siehe types.ts.
   return state.value as PlantEdits[K];
 };
 
-/** Nur gesetzte Schluessel; sonst wuerde `undefined` Werte aus dem Plan loeschen. */
-const definedOnly = <T extends object>(value: T): Partial<T> =>
-  Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<T>;
+/** Übernimmt nur gesetzte Felder; ein `undefined` würde den Wert aus dem Plan löschen. */
+const copyField = <K extends EditableField>(
+  edits: Pick<PlantEdits, K>,
+  fields: PlantRecord["fields"],
+  field: K,
+): void => {
+  const value = readField(fields, field);
 
-const editsOf = (fields: PlantRecord["fields"]): PlantEdits =>
-  definedOnly({
-    name: readField(fields, "name"),
-    position: readField(fields, "position"),
-    diameterMeters: readField(fields, "diameterMeters"),
-    plantedAt: readField(fields, "plantedAt"),
-    notes: readField(fields, "notes"),
-    photoUri: readField(fields, "photoUri"),
-  });
+  if (value !== undefined) edits[field] = value;
+};
+
+const editsOf = (fields: PlantRecord["fields"]): PlantEdits => {
+  const edits: PlantEdits = {};
+
+  for (const field of EDITABLE_FIELDS) copyField(edits, fields, field);
+
+  return edits;
+};
 
 /**
  * Baut aus Plan und Sync-Stand die Pflanzenliste fuer die Anzeige.

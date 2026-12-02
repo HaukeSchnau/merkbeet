@@ -1,17 +1,13 @@
 import { Button, Host } from "@expo/ui";
 import { StyleSheet, Text, View } from "react-native";
 
-import type { SyncStatus } from "../state/useGarden";
-import { colors, radii, spacing } from "./theme";
+import type { SyncStatus } from "#/state/useGarden.ts";
+import { colors, radii, spacing } from "./theme.ts";
 
 /**
- * Meldet den Sync-Zustand -- aber nur, wenn es etwas zu melden gibt.
- *
- * Dass es funktioniert, ist der Normalfall und braucht keine Anzeige. Und weil
- * die Meldung kommt und geht, darf sie **keinen Platz im Layout beanspruchen**:
- * als Leiste im Fluss hat sie bei jedem Auftauchen den ganzen Plan verschoben.
- * Sie schwebt deshalb über dem Plan; der Rahmen lässt Berührungen durch, nur
- * die Pille selbst fängt sie ab.
+ * Meldet den Sync-Zustand nur, wenn es etwas zu melden gibt. Weil die Meldung kommt und geht, darf
+ * sie keinen Platz im Layout beanspruchen: sie schwebt über dem Plan, der Rahmen lässt Berührungen
+ * durch, nur die Pille selbst fängt sie ab.
  */
 const beschreibe = (status: SyncStatus): { text: string; erneut: boolean } | null => {
   if (status.state === "unauthorized") return { text: "Zugangscode nötig", erneut: false };
@@ -28,10 +24,10 @@ const beschreibe = (status: SyncStatus): { text: string; erneut: boolean } | nul
   return status.pendingCount > 0 ? { text: "Wird gesendet …", erneut: false } : null;
 };
 
-export type SyncNoticeProps = {
+export interface SyncNoticeProps {
   status: SyncStatus;
   onRetry: () => void;
-};
+}
 
 export const SyncNotice = ({ status, onRetry }: SyncNoticeProps) => {
   const meldung = beschreibe(status);

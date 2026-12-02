@@ -113,7 +113,7 @@ und Größenangaben in der Pflanzenkarte stimmen mit dem Bild überein.
 
 **Pflanzen werden gezeichnet, nicht geladen.** Jede Art ist eine typisierte
 Beschreibung aus Form, Blütenart und Farbpalette (`src/garden/species.ts`);
-`src/view/plantArt.ts` macht daraus ein Skia-Picture. Kein Asset-Pipeline, bei
+`src/view/plant-art.ts` macht daraus ein Skia-Picture. Kein Asset-Pipeline, bei
 jedem Zoom scharf, und der Stil ist über den ganzen Garten automatisch
 einheitlich. Der Zufall pro Pflanze ist aus ihrer id abgeleitet, damit dieselbe
 Pflanze immer gleich aussieht.
@@ -130,7 +130,7 @@ arbeitet, sollte das vorher lesen.
 
 **Das Icon ist gezeichnet, nicht gemalt.** `pnpm run icons` rendert die
 Sternmagnolie von oben auf Beeterde — mit demselben Code, der sie im Plan
-zeichnet (`src/view/iconArt.ts`). Kein Bildprogramm, und aus dem Repo
+zeichnet (`src/view/icon-art.ts`). Kein Bildprogramm, und aus dem Repo
 reproduzierbar. Für das monochrome Android-Icon steht eine reduzierte
 Blütenform daneben, weil eine einfarbige Silhouette der ganzen Pflanze zu
 einem Klumpen verschmilzt.

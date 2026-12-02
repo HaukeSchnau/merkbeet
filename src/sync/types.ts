@@ -1,16 +1,11 @@
-import type { SpeciesId } from "../garden/species";
-import type { PlantEdits, PlantId } from "../garden/types";
+import type { SpeciesId } from "#/garden/species.ts";
+import type { PlantEdits, PlantId } from "#/garden/types.ts";
 
 /**
- * Der Sync-Stand ist bewusst nicht "der Garten", sondern die Abweichung vom
- * Plan im Code -- genau wie die lokale Speicherung. Damit bleiben Korrekturen
- * an `plan.ts` weiterhin wirksam, und synchronisiert wird nur, was Menschen
- * tatsaechlich geaendert haben.
- *
- * Innerhalb dieser Strukturen sind Feldwerte absichtlich nur als Vereinigung
- * aller moeglichen Werte typisiert: Merge und Transport behandeln sie ohnehin
- * undurchsichtig. Die genauen Typen pro Feld gelten an der Grenze zur App,
- * siehe `readField` in `merge.ts`.
+ * Der Sync-Stand ist die Abweichung vom Plan im Code, nicht der Garten, damit Korrekturen an
+ * `plan.ts` wirksam bleiben. Feldwerte sind hier nur als Vereinigung aller moeglichen Werte
+ * typisiert, weil Merge und Transport sie undurchsichtig behandeln; die genauen Typen pro Feld
+ * gelten an der Grenze zur App, siehe `readField` in `merge.ts`.
  */
 
 /** Die Felder einer Pflanze, die in der App geaendert werden koennen. */
@@ -24,16 +19,19 @@ export type FieldValue = NonNullable<PlantEdits[EditableField]> | null;
  * immer vom Server, nie von den Geraeten -- sonst wuerde eine falsch gestellte
  * Handy-Uhr alle anderen dauerhaft ueberstimmen.
  */
-export type TimedField = { value: FieldValue; at: number };
+export interface TimedField {
+  value: FieldValue;
+  at: number;
+}
 
-export type PlantRecord = {
+export interface PlantRecord {
   id: PlantId;
   /** Nur bei Pflanzen gesetzt, die es im Plan nicht gibt. */
   speciesId?: SpeciesId;
   fields: Partial<Record<EditableField, TimedField>>;
   /** Gesetzt, sobald eine Pflanze entfernt (oder zurueckgeholt) wurde. */
   removed?: { value: boolean; at: number };
-};
+}
 
 export type PlantRecords = Record<PlantId, PlantRecord>;
 
@@ -41,20 +39,22 @@ export type PlantRecords = Record<PlantId, PlantRecord>;
  * Was ein Geraet an den Server schickt. Feld fehlt = unveraendert,
  * `null` = leeren, Wert = setzen.
  */
-export type PlantChange = {
+export interface PlantChange {
   id: PlantId;
   speciesId?: SpeciesId;
   fields?: Partial<Record<EditableField, FieldValue>>;
   removed?: boolean;
-};
+}
 
-export type GardenSnapshot = {
+export interface GardenSnapshot {
   /** Zaehlt bei jeder angenommenen Aenderung hoch. */
   revision: number;
   records: PlantRecords;
-};
+}
 
-export type PushRequest = { changes: PlantChange[] };
+export interface PushRequest {
+  changes: PlantChange[];
+}
 
 /** Reihenfolge und Umfang der synchronisierten Felder, an einer Stelle. */
 export const EDITABLE_FIELDS = [

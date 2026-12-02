@@ -1,10 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 
-import { pushRequestSchema } from "./schema";
-import { loadConfig, type ServerConfig } from "./config";
-import { PhotoStore, MAX_PHOTO_BYTES } from "./photos";
-import type { GardenSnapshot } from "../src/sync/types";
-import { GardenStore } from "./store";
+import { pushRequestSchema } from "./schema.ts";
+import { loadConfig, type ServerConfig } from "./config.ts";
+import { PhotoStore, MAX_PHOTO_BYTES } from "./photos.ts";
+import type { GardenSnapshot } from "#/sync/types.ts";
+import { GardenStore } from "./store.ts";
 
 /**
  * Merkbeet-Sync: hält den Gartenstand für alle Geräte der Familie und liefert
@@ -12,7 +12,14 @@ import { GardenStore } from "./store";
  * CORS, und die App kann ihren Server einfach über relative Pfade ansprechen.
  */
 
-const config = await loadConfig();
+const loaded = await loadConfig();
+
+if (!loaded.ok) {
+  console.error(loaded.problem);
+  process.exit(1);
+}
+
+const config = loaded.value;
 const garden = new GardenStore(config.stateDir);
 const photos = new PhotoStore(config.stateDir);
 

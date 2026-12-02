@@ -1,8 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import type { PlantEdits, PlantId } from "../garden/types";
-import { applyChanges } from "../sync/merge";
-import type { PlantChange, PlantRecords } from "../sync/types";
+import { isSpeciesId } from "#/garden/species.ts";
+import type { PlantEdits, PlantId } from "#/garden/types.ts";
+import { applyChanges } from "#/sync/merge.ts";
+import type { PlantChange, PlantRecords } from "#/sync/types.ts";
 
 const STORAGE_KEY = "merkbeet/garden/v2";
 const LEGACY_KEY = "merkbeet/garden/v1";
@@ -14,24 +15,24 @@ const PASSCODE_KEY = "merkbeet/passcode";
  * Änderungen. Beides ist die Abweichung vom Plan im Code, nicht der Garten
  * selbst -- Korrekturen an `plan.ts` bleiben also wirksam.
  */
-export type LocalGarden = {
+export interface LocalGarden {
   version: 2;
   /** Revision, auf die sich `records` bezieht. */
   revision: number;
   records: PlantRecords;
   /** Eigene Änderungen, zusammengefasst pro Pflanze. */
   pending: Record<PlantId, PlantChange>;
-};
+}
 
 export const EMPTY_GARDEN: LocalGarden = { version: 2, revision: 0, records: {}, pending: {} };
 
 /** Das Format vor der Sync-Funktion. Wird beim ersten Start übernommen. */
-type LegacyGarden = {
+interface LegacyGarden {
   version: 1;
   edits: Record<PlantId, PlantEdits>;
   added: { id: PlantId; speciesId: string; position: { x: number; y: number } }[];
   removed: PlantId[];
-};
+}
 
 const isLocal = (value: unknown): value is LocalGarden =>
   typeof value === "object" && value !== null && (value as LocalGarden).version === 2;
@@ -48,9 +49,10 @@ const migrate = (legacy: LegacyGarden): LocalGarden => {
   const pending: Record<PlantId, PlantChange> = {};
 
   for (const item of legacy.added) {
+    if (!isSpeciesId(item.speciesId)) continue;
     pending[item.id] = {
       id: item.id,
-      speciesId: item.speciesId as PlantChange["speciesId"],
+      speciesId: item.speciesId,
       fields: { position: item.position },
     };
   }

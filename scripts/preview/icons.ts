@@ -8,15 +8,16 @@
  */
 import type { SkCanvas } from "@shopify/react-native-skia";
 
-import { drawIcon, type IconVariant } from "../../src/view/iconArt";
-import { Skia } from "./skia-node";
+import { drawIcon, type IconVariant } from "#/view/icon-art.ts";
+import { fail } from "./fail.ts";
+import { Skia } from "./skia-node.ts";
 
 const ASSETS = new URL("../../assets/", import.meta.url);
 
 const render = async (name: string, size: number, variant: IconVariant, opaque: boolean) => {
   const surface = Skia.Surface.Make(size, size);
 
-  if (!surface) throw new Error("Surface konnte nicht erzeugt werden");
+  if (!surface) fail("Surface konnte nicht erzeugt werden");
   const canvas: SkCanvas = surface.getCanvas();
   // Vordergrund und Silhouette brauchen Transparenz, damit Android sie über
   // seinen eigenen Hintergrund legen kann.
@@ -30,7 +31,7 @@ const render = async (name: string, size: number, variant: IconVariant, opaque: 
   surface.flush();
   const bytes = surface.makeImageSnapshot().encodeToBytes();
 
-  if (!bytes) throw new Error("PNG konnte nicht kodiert werden");
+  if (!bytes) fail("PNG konnte nicht kodiert werden");
   await Bun.write(new URL(name, ASSETS), bytes);
   console.log(`${name.padEnd(30)} ${size}x${size}`);
 };

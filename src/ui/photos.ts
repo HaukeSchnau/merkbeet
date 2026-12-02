@@ -1,7 +1,8 @@
 import * as ImagePicker from "expo-image-picker";
 
-import { uploadPhoto } from "../sync/client";
-import { readPhotoBytes } from "./photoBytes";
+import { uploadPhoto } from "#/sync/client.ts";
+// oxlint-disable-next-line import/extensions -- Metro wählt `photo-bytes.web.ts` nur ohne Endung.
+import { readPhotoBytes } from "./photo-bytes";
 
 /**
  * Fotos gehören zum geteilten Stand, also müssen sie auf den Server -- eine

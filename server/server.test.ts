@@ -4,10 +4,9 @@ import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 
-import { resolvePlants } from "../src/sync/merge";
-import type { GardenSnapshot, PlantChange } from "../src/sync/types";
+import { resolvePlants } from "#/sync/merge.ts";
+import type { GardenSnapshot, PlantChange } from "#/sync/types.ts";
 
 /**
  * Fährt den echten Server in einem eigenen Prozess hoch und spricht ihn über
@@ -23,6 +22,7 @@ let child: ChildProcess;
 
 // Die gebundene Zugangscode-Datei eines Dev-Workspaces darf den Testcode nicht überschreiben.
 const serverEnv = () => ({
+  // oxlint-disable-next-line node/no-process-env -- Der Dienst erbt PATH und den Rest der Testumgebung.
   ...process.env,
   MERKBEET_HOST: "127.0.0.1",
   MERKBEET_PORT: String(PORT),
@@ -53,21 +53,25 @@ const push = async (changes: PlantChange[]): Promise<GardenSnapshot> => {
   return (await response.json()) as GardenSnapshot;
 };
 
-/** Startet den Dienst unter Bun, wie in Produktion, und wartet, bis er antwortet. */
+/** Startet den Dienst unter Bun, wie in Produktion, und wartet auf seine Startmeldung. */
 const startServer = async () => {
-  child = spawn("bun", ["server/index.ts"], { env: serverEnv(), stdio: "ignore" });
+  child = spawn("bun", ["server/index.ts"], {
+    env: serverEnv(),
+    stdio: ["ignore", "pipe", "ignore"],
+  });
 
-  for (let attempt = 0; attempt < 60; attempt++) {
-    try {
-      if ((await fetch(`${base}/healthz`)).ok) return;
-    } catch {
-      // Server noch nicht bereit.
-    }
+  const started = new Promise<boolean>((resolve) => {
+    let output = "";
 
-    await sleep(100);
-  }
+    child.stdout?.on("data", (chunk) => {
+      output += String(chunk);
 
-  throw new Error("Server ist nicht gestartet");
+      if (output.includes("Merkbeet-Sync auf")) resolve(true);
+    });
+    child.once("exit", () => resolve(false));
+  });
+
+  expect(await started, "Server ist nicht gestartet").toBe(true);
 };
 
 beforeAll(async () => {

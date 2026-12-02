@@ -2,17 +2,18 @@ import { Canvas, Circle, Group } from "@shopify/react-native-skia";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing } from "./theme";
+import { colors, spacing } from "./theme.ts";
 
 /**
- * Misst, ob und wie schnell Skia auf diesem Gerät zeichnet.
- *
- * Der Verdacht bei der iOS-Meldung war, dass Safari CanvasKit keinen
- * WebGL-Kontext gibt und Skia auf der CPU rechnet -- dann blockiert jeder Frame
- * den Hauptthread und die App wirkt tot, ohne es zu sein. Diese Probe zeichnet
- * absichtlich viel und zählt, wie viele Frames in zwei Sekunden durchkommen.
+ * Misst, ob und wie schnell Skia auf diesem Gerät zeichnet. Gibt Safari CanvasKit keinen
+ * WebGL-Kontext, rechnet Skia auf der CPU, und jeder Frame blockiert den Hauptthread. Die Probe
+ * zeichnet deshalb absichtlich viel und zählt, wie viele Frames in zwei Sekunden durchkommen.
  */
-export type SkiaProbeResult = { fps: number; frames: number; fehler: string | null };
+export interface SkiaProbeResult {
+  fps: number;
+  frames: number;
+  fehler: string | null;
+}
 
 const KREISE = 300;
 

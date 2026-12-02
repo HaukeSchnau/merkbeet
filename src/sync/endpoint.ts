@@ -1,17 +1,14 @@
 import { Platform } from "react-native";
 
+import { SERVER_OVERRIDE } from "#/env.ts";
+
 /**
- * Wo der Sync-Dienst liegt.
- *
- * Im Browser liefert der Dienst den Web-Client selbst aus, deshalb genügen
- * relative Pfade -- das erspart CORS und funktioniert auch, wenn die App mal
- * unter einem anderen Namen läuft. Native braucht eine absolute Adresse.
- * `EXPO_PUBLIC_MERKBEET_SERVER` überschreibt beides, z.B. um eine
- * Vorschau-Version auf den echten Server zeigen zu lassen.
+ * Wo der Sync-Dienst liegt. Im Browser liefert der Dienst den Web-Client selbst aus, also genügen
+ * relative Pfade: kein CORS, und die App läuft auch unter einem anderen Namen. Native braucht eine
+ * absolute Adresse. `EXPO_PUBLIC_MERKBEET_SERVER` überschreibt beides.
  */
 export const SERVER_BASE =
-  process.env.EXPO_PUBLIC_MERKBEET_SERVER ??
-  (Platform.OS === "web" ? "" : "https://merkbeet.schnau.dev");
+  SERVER_OVERRIDE ?? (Platform.OS === "web" ? "" : "https://merkbeet.schnau.dev");
 
 /** Macht aus dem synchronisierten `photoUri` eine ladbare Adresse. */
 export const resolvePhotoUri = (photoUri: string): string =>

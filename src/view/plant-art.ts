@@ -10,20 +10,14 @@ import {
   type SkPicture,
 } from "@shopify/react-native-skia";
 
-import type { BloomStyle, PlantPalette, Species } from "../garden/species";
-import { makeRng, type Rng } from "./rng";
+import type { BloomStyle, PlantPalette, Species } from "#/garden/species.ts";
+import { makeRng, type Rng } from "./rng.ts";
 
 /**
- * Zeichnet eine Pflanze von oben als Skia-Picture, in Metern und zentriert auf
- * (0, 0). Ein Picture ist ein aufgezeichneter Vektor-Befehlssatz: einmal
- * erzeugt, bleibt es bei jedem Zoom scharf und wird pro Frame nur abgespielt.
- *
- * Entscheidend für die Bildrate: gleichfarbige Formen kommen über
- * `addPath(form, matrix)` in **einen** Pfad und werden mit einem Aufruf
- * gezeichnet. Blatt für Blatt gezeichnet kostete eine Pflanze rund fünfzig
- * Aufrufe; bei 25 Pflanzen war das der halbe Frame. Weichzeichner sind aus
- * demselben Grund vermieden -- ein Maskenfilter wird bei jeder Zoomstufe neu
- * berechnet.
+ * Zeichnet eine Pflanze von oben als Skia-Picture, in Metern und zentriert auf (0, 0).
+ * Gleichfarbige Formen kommen über `addPath(form, matrix)` in einen Pfad und werden mit einem
+ * Aufruf gezeichnet, und Weichzeichner fehlen, weil ein Maskenfilter bei jeder Zoomstufe neu
+ * rechnet (docs/performance.md).
  */
 
 const fill = (color: string, alpha = 1): SkPaint => {
@@ -348,13 +342,9 @@ const FORMS = {
 } as const;
 
 /**
- * Schlagschatten nach Südosten -- Licht kommt konventionell von oben links.
- *
- * Eine einzige Ellipse. Vorher waren es drei gestapelte für einen weichen
- * Verlauf; bei starkem Zoom war das allein achtzig Prozent der Zeit, die die
- * Pflanzen kosteten -- jede Ellipse ist fast so groß wie die Pflanze und wird
- * mit Deckkraft über den Boden gemischt. Sichtbar ist ohnehin nur der Rand, der
- * unter der Pflanze hervorschaut.
+ * Schlagschatten nach Südosten, Licht kommt konventionell von oben links. Eine einzige Ellipse:
+ * jede ist fast so groß wie die Pflanze und wird mit Deckkraft über den Boden gemischt, und
+ * sichtbar ist ohnehin nur der Rand, der unter der Pflanze hervorschaut.
  */
 const drawShadow = (canvas: SkCanvas, radius: number) => {
   const b = batch();
