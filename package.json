@@ -48,7 +48,7 @@
     "@types/bun": "^1.3.14",
     "@types/react": "~19.2.2",
     "canvaskit-wasm": "0.41.0",
-    "tsrs": "7.1.0-beta.tsrs4",
+    "tsrs": "7.1.0-beta.tsrs7",
     "vite-plus": "catalog:"
   },
   "engines": {

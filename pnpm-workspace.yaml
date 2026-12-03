@@ -1,5 +1,3 @@
-# Nachfolger von onlyBuiltDependencies/ignoredBuiltDependencies (pnpm 11).
-# true = darf Build-Skripte ausführen.
 allowBuilds:
   # Skias postinstall legt die vorgebauten Native-Bibliotheken an. Es kopiert
   # nur aus schon installierten npm-Paketen (react-native-skia-android und
@@ -11,7 +9,7 @@ minimumReleaseAgeExclude:
   - "@schnau/tsconfig"
 pmOnFail: error
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
 overrides:
   vite@*: "catalog:"
